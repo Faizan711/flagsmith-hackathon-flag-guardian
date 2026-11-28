@@ -1,0 +1,7 @@
+metrics.db
+.mock_flagsmith.json
+guardian-report.md
+.env
+__pycache__/
+*.pyc
+.venv/
