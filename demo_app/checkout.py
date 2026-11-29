@@ -1,20 +1,9 @@
-"""A tiny 'checkout' with two code paths behind the `new-checkout` flag.
-
-This is the file Flag Guardian's cleanup stage edits: once `new` wins,
-the flag check and `old_checkout` should disappear.
-"""
+"""A tiny 'checkout' using the one-page checkout flow."""
 import os
 import random
 
 # BAD_NEW=1 makes the new checkout fail often, so you can demo an automatic rollback.
 BAD_NEW = os.getenv("BAD_NEW", "0") == "1"
-
-
-def old_checkout(cart):
-    """Legacy multi-step checkout."""
-    if random.random() < 0.01:
-        raise RuntimeError("payment timeout")
-    return random.random() < 0.20  # converted?
 
 
 def new_checkout(cart):
@@ -25,6 +14,4 @@ def new_checkout(cart):
 
 
 def checkout(flags, cart):
-    if flags.get_feature_value("new-checkout") == "new":
-        return new_checkout(cart)
-    return old_checkout(cart)
+    return new_checkout(cart)
