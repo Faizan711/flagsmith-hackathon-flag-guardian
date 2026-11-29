@@ -4,7 +4,7 @@
 
 Built for Toggle Wars (Track 02: AI Agents and Feature Flags) on top of the Flagsmith CLI.
 
-**Demo video:** _add link here_
+**Demo video:** https://youtu.be/LLTHKlWX9AA
 
 ```
 guardian ship new-checkout
@@ -102,12 +102,3 @@ Each run prints a decision timeline (who did what, and why) and saves `guardian-
 
 **Try it with no Flagsmith account:** `MOCK=1` in front of both commands uses a local fake backend
 (`.mock_flagsmith.json`). Start the two commands in either order.
-
-## Demo script (for the video)
-
-1. The problem: rollouts mean someone watching dashboards for an hour and remembering to clean up afterwards.
-2. `guardian preflight` with `new` at 0% in staging → agent blocks and offers to fix it.
-3. `guardian ship` with a healthy simulator → approve each ramp → 100% → memo → diff → PR opens.
-4. `guardian reset`, restart the simulator with `BAD_NEW=1` → `guardian rollout` → agent rolls back
-   **on its own** at 5% and writes an incident note.
-5. Show `guardian-report.md`: count of human decisions vs. agent actions = the time saved.
