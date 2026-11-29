@@ -8,7 +8,6 @@ the outcome goes into metrics.db for Flag Guardian to read.
 Get a server-side key with:  flagsmith environment key create <production-client-key>
 """
 import hashlib
-import json
 import os
 import random
 import sys
@@ -18,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from demo_app.checkout import checkout  # noqa: E402
 from guardian.config import config  # noqa: E402
+from guardian.flagsmith_tools import MockBackend  # noqa: E402
 from guardian.metrics import connect, record  # noqa: E402
 
 USERS_PER_SECOND = int(os.getenv("USERS_PER_SECOND", "50"))
@@ -26,9 +26,7 @@ USERS_PER_SECOND = int(os.getenv("USERS_PER_SECOND", "50"))
 class MockFlags:
     """Stand-in for the SDK in MOCK=1 mode: same deterministic % bucketing idea."""
 
-    def __init__(self, user):
-        with open(config.mock_state) as f:
-            prod = json.load(f)["production"]
+    def __init__(self, user, prod):
         bucket = int(hashlib.md5(f"{config.flag}:{user}".encode()).hexdigest(), 16) % 100
         self.value = config.variant if prod["enabled"] and bucket < prod["weight"] else prod["value"]
 
@@ -36,9 +34,9 @@ class MockFlags:
         return self.value
 
 
-def flags_for(user, client):
+def flags_for(user, client, mock_prod):
     if client is None:
-        return MockFlags(user)
+        return MockFlags(user, mock_prod)
     return client.get_identity_flags(identifier=user)
 
 
@@ -60,9 +58,11 @@ def main():
     while True:
         tick = time.time()
         counts = {"new": 0, "control": 0}
+        # Mock mode: re-read the fake Flagsmith once per second (creates it if missing).
+        mock_prod = MockBackend()._load()["production"] if client is None else None
         for _ in range(USERS_PER_SECOND):
             user = f"user-{random.randint(1, 50_000)}"
-            flags = flags_for(user, client)
+            flags = flags_for(user, client, mock_prod)
             variant = "new" if flags.get_feature_value(config.flag) == config.variant else "control"
             counts[variant] += 1
             try:
